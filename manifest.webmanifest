@@ -1,0 +1,16 @@
+{
+  "name": "Bath Weather",
+  "short_name": "Bath Weather",
+  "description": "Live weather for Bath, Somerset, with rain timeline, golden hour, air quality, River Avon levels and what's on.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2E8D5",
+  "theme_color": "#4A6B56",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

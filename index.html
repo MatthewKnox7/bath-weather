@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bath Weather</title>
+<meta name="description" content="Live weather for Bath, Somerset: rain timeline, week ahead, golden hour, air quality, pollen, River Avon levels and what's on.">
+<meta name="theme-color" content="#f5efe4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bath Weather">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <div id="slides" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div class="hero-top">
+    <div class="brand-wrap">
+      <a class="brand" href="./" id="brand"><img class="brand-mark" src="icons/favicon.svg" alt="" width="36" height="36"><span id="brandName">Bath <em>Weather</em></span></a>
+      <button class="chip glass" id="homeBtn" type="button" hidden>← Back to Bath</button>
+    </div>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search another town" autocomplete="off" spellcheck="false"
+             role="combobox" aria-label="Search for a town" aria-autocomplete="list" aria-controls="results" aria-expanded="false">
+      <ul id="results" role="listbox" aria-label="Places" hidden></ul>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="offline" hidden>Offline</span>
+      <button class="icon-btn glass" id="settingsBtn" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="alerts" id="alerts" aria-live="polite"></div>
+
+  <div class="photo-caption" id="caption"></div>
+  <div class="photo-nav" id="photoNav" role="group" aria-label="Choose a photo"></div>
+
+  <div class="hero-bottom">
+    <div class="now">
+      <div class="now-region" id="region">Somerset, England</div>
+      <div class="now-temp" id="nowTemp">–</div>
+      <div class="now-desc"><span id="nowIcon" aria-hidden="true"></span> <span id="nowDesc">Loading the skies over Bath…</span></div>
+      <div class="now-feels" id="nowFeels"></div>
+      <p class="suggest" id="suggest"></p>
+    </div>
+    <div class="now-stats glass" id="nowStats" hidden></div>
+  </div>
+</header>
+
+<main>
+  <section class="panel glance" aria-labelledby="glanceTitle">
+    <div class="glance-text">
+      <h2 id="glanceTitle">Today in Bath</h2>
+      <p class="summary" id="summaryText"><span class="skeleton w80"></span><span class="skeleton w60"></span></p>
+      <div class="actions">
+        <button class="btn" id="copyBtn" type="button">Copy</button>
+        <button class="btn" id="shareBtn" type="button" hidden>Share</button>
+        <button class="btn ghost" id="notifyBtn" type="button">🔔 Morning summary</button>
+      </div>
+    </div>
+    <div class="rain" id="rain">
+      <div class="eyebrow">Rain, next 6 hours</div>
+      <p class="rain-line" id="rainLine"><span class="skeleton w60"></span></p>
+      <div class="rain-bars" id="rainBars" aria-hidden="true"></div>
+      <div class="rain-axis" id="rainAxis" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="weekTitle">
+    <div class="panel-head">
+      <h2 id="weekTitle">The week ahead</h2>
+      <p id="updated" class="muted">Fetching forecast…</p>
+    </div>
+    <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+    <div class="detail" id="detail" hidden>
+      <div class="chart-wrap">
+        <div class="chart-title" id="chartTitle"></div>
+        <div class="legend">
+          <span><i class="key-temp"></i>Temperature</span>
+          <span><i class="key-rain"></i>Chance of rain</span>
+        </div>
+        <svg class="chart" id="chart" role="img" aria-label="Hourly temperature and rain chart"></svg>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="facts" id="facts"></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel card" aria-labelledby="sunTitle">
+      <h2 id="sunTitle">Sun &amp; golden hour</h2>
+      <div id="sun"><span class="skeleton w80"></span></div>
+    </section>
+    <section class="panel card" aria-labelledby="airTitle">
+      <h2 id="airTitle">Air &amp; pollen</h2>
+      <div id="air"><span class="skeleton w80"></span></div>
+    </section>
+    <section class="panel card" id="riverCard" aria-labelledby="riverTitle">
+      <h2 id="riverTitle">River Avon</h2>
+      <div id="river"><span class="skeleton w80"></span></div>
+    </section>
+    <section class="panel card" id="eventsCard" aria-labelledby="eventsTitle">
+      <h2 id="eventsTitle">What's on in Bath</h2>
+      <div id="events"><span class="skeleton w80"></span></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>
+    Forecast, air quality and pollen from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.
+    Warnings from the <a href="https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings" target="_blank" rel="noopener">Met Office</a>.
+    River levels and flood alerts from the <a href="https://environment.data.gov.uk/flood-monitoring/doc/reference" target="_blank" rel="noopener">Environment Agency</a> (contains public sector information licensed under the Open Government Licence v3.0).
+    Sun times are calculated on the page.
+  </p>
+  <details>
+    <summary>Photo credits</summary>
+    <p id="credits"></p>
+  </details>
+  <p class="foot-actions">
+    <button class="btn ghost small" id="installChip" type="button" hidden>Install the app</button>
+  </p>
+</footer>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog" class="sheet">
+    <header class="sheet-head">
+      <h2 id="settingsTitle">Settings</h2>
+      <button class="icon-btn" value="close" aria-label="Close settings">✕</button>
+    </header>
+
+    <fieldset>
+      <legend>Temperature</legend>
+      <div class="seg" data-pref="unit">
+        <button type="button" data-v="C">°C</button><button type="button" data-v="F">°F</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Wind speed</legend>
+      <div class="seg" data-pref="wind">
+        <button type="button" data-v="mph">mph</button><button type="button" data-v="kmh">km/h</button><button type="button" data-v="ms">m/s</button><button type="button" data-v="kn">knots</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Appearance</legend>
+      <div class="seg" data-pref="theme">
+        <button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button>
+      </div>
+      <p class="hint">Auto turns dark at sunset and light again at sunrise.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Weather animations</legend>
+      <div class="seg" data-pref="motion">
+        <button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button>
+      </div>
+    </fieldset>
+
+    <fieldset id="notifySection">
+      <legend>Morning summary</legend>
+      <label class="switch">
+        <input type="checkbox" id="notifyOn">
+        <span>Send me a notification each morning</span>
+      </label>
+      <label class="row">
+        <span>At</span>
+        <select id="notifyTime"></select>
+      </label>
+      <button type="button" class="btn small" id="notifyTest">Send a test now</button>
+      <p class="hint" id="notifyHint"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>App</legend>
+      <button type="button" class="btn small" id="installBtn" hidden>Install Bath Weather</button>
+      <p class="hint" id="installHint"></p>
+    </fieldset>
+  </form>
+</dialog>
+
+<noscript><p class="noscript">Bath Weather needs JavaScript turned on to fetch the forecast.</p></noscript>
+
+<script src="shared.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

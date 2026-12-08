@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Bath Weather: honey sun rising over Pulteney Bridge and the River Avon -->
+  <defs><clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="#4A6B56"/>
+    <circle cx="256" cy="222" r="118" fill="#D9A441"/>
+    <rect y="400" width="512" height="112" fill="#3D6B7D"/>
+    <g fill="#3D6B7D">
+      <rect x="90" y="362" width="92" height="58"/><circle cx="136" cy="362" r="46"/>
+      <rect x="210" y="362" width="92" height="58"/><circle cx="256" cy="362" r="46"/>
+      <rect x="330" y="362" width="92" height="58"/><circle cx="376" cy="362" r="46"/>
+    </g>
+    <rect x="56" y="284" width="400" height="14" fill="#F2E8D5"/>
+    <path fill="#F2E8D5" d="M56 306h400v114H422v-58a46 46 0 0 0-92 0v58h-28v-58a46 46 0 0 0-92 0v58h-28v-58a46 46 0 0 0-92 0v58H56z"/>
+    <rect x="56" y="306" width="400" height="7" fill="#D8C39A"/>
+    <path stroke="#E4ECEF" stroke-width="10" stroke-linecap="round" opacity=".85" d="M96 452h60M226 452h60M356 452h60M150 476h40M300 476h40"/>
+  </g>
+</svg>
